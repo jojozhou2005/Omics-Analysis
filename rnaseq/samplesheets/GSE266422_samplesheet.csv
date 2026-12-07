@@ -1,0 +1,13 @@
+sample,fastq_1,fastq_2,strandedness
+IRF8KO_P14_rep1,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873001_1.fastq.gz,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873001_2.fastq.gz,auto
+IRF8KO_P14_rep2,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873000_1.fastq.gz,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873000_2.fastq.gz,auto
+IRF8KO_P14_rep3,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28872999_1.fastq.gz,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28872999_2.fastq.gz,auto
+IRF8KO_P9_rep1,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873007_1.fastq.gz,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873007_2.fastq.gz,auto
+IRF8KO_P9_rep2,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873006_1.fastq.gz,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873006_2.fastq.gz,auto
+IRF8KO_P9_rep3,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873005_1.fastq.gz,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873005_2.fastq.gz,auto
+WT_P14_rep1,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873004_1.fastq.gz,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873004_2.fastq.gz,auto
+WT_P14_rep2,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873003_1.fastq.gz,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873003_2.fastq.gz,auto
+WT_P14_rep3,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873002_1.fastq.gz,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873002_2.fastq.gz,auto
+WT_P9_rep1,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873010_1.fastq.gz,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873010_2.fastq.gz,auto
+WT_P9_rep2,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873009_1.fastq.gz,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873009_2.fastq.gz,auto
+WT_P9_rep3,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873008_1.fastq.gz,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE266422/SRR28873008_2.fastq.gz,auto

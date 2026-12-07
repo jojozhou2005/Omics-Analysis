@@ -1,0 +1,5 @@
+sample,fastq_1,fastq_2,strandedness
+SgshKO_4mo_rep1,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE278449/SRR30841756.fastq.gz,,auto
+SgshKO_4mo_rep2,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE278449/SRR30841755.fastq.gz,,auto
+WT_4mo_rep1,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE278449/SRR30841767.fastq.gz,,auto
+WT_4mo_rep2,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE278449/SRR30841766.fastq.gz,,auto

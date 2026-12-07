@@ -1,0 +1,716 @@
+<title>Repressor-Loss CREs in Microglia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a stack of 16:9 lab-meeting slides that snap one per screen; each slide is a
+   genome-browser-like panel with a mono "track label" header, real coordinates as content. */
+:root {
+  --paper: #eef1f0;          /* page ground behind the slides */
+  --slide: #fbfcfb;          /* slide surface */
+  --ink: #142028;            /* primary text */
+  --ink-2: #4b5961;          /* secondary text */
+  --ink-3: #75848b;          /* captions, axes */
+  --rule: #d6dddc;           /* hairlines, gridlines */
+  --accent: #0e6b70;         /* teal: UI accent, treated samples */
+  --accent-soft: #dcecec;
+  --up: #d2552d;             /* more accessibility / more binding / enriched */
+  --down: #2f6fc0;           /* less accessibility / less binding / depleted */
+  --ns: #c3cbcc;             /* no significant change */
+  --cell-0: #f3f5f4;         /* heatmap zero */
+  --chip-new: #fbe7cf; --chip-new-ink: #7a4206;
+  --chip-done: #dcecdf; --chip-done-ink: #1f5a2b;
+  --chip-todo: #e6e9ea; --chip-todo-ink: #4b5961;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0c1215; --slide: #141d21; --ink: #e5ecee; --ink-2: #a6b4b9; --ink-3: #7f8f95;
+    --rule: #2a373c; --accent: #45b1b0; --accent-soft: #1b3436;
+    --up: #e46a43; --down: #5a93e0; --ns: #4a575c; --cell-0: #1b262a;
+    --chip-new: #3f2c14; --chip-new-ink: #f4c58c; --chip-done: #1d3a25; --chip-done-ink: #9fd8ac;
+    --chip-todo: #232f33; --chip-todo-ink: #a6b4b9;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0c1215; --slide: #141d21; --ink: #e5ecee; --ink-2: #a6b4b9; --ink-3: #7f8f95;
+  --rule: #2a373c; --accent: #45b1b0; --accent-soft: #1b3436;
+  --up: #e46a43; --down: #5a93e0; --ns: #4a575c; --cell-0: #1b262a;
+  --chip-new: #3f2c14; --chip-new-ink: #f4c58c; --chip-done: #1d3a25; --chip-done-ink: #9fd8ac;
+  --chip-todo: #232f33; --chip-todo-ink: #a6b4b9;
+}
+
+html, body { height: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
+.deck {
+  height: 100%; overflow-y: auto; scroll-snap-type: y mandatory;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.frame { min-height: 100%; display: grid; place-items: center; padding-block: 20px; scroll-snap-align: start; }
+.slide {
+  container-type: inline-size;
+  width: min(100%, calc((100dvh - 56px) * 16 / 9), 1400px);
+  aspect-ratio: 16 / 9;
+  background: var(--slide); border: 1px solid var(--rule); border-radius: 6px;
+  display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
+}
+.slide > * { padding-inline: 4.2cqw; }
+.track {
+  display: flex; justify-content: space-between; gap: 1rem; align-items: baseline;
+  padding-block: 1.6cqw 0; font-family: var(--font-mono); font-size: max(11px, 0.95cqw); color: var(--ink-3); letter-spacing: 0.02em;
+}
+.track b { color: var(--accent); font-weight: 500; }
+.foot { padding-block: 0 1.4cqw; font-size: max(11px, 0.9cqw); color: var(--ink-3); display: flex; justify-content: space-between; gap: 1rem; }
+.body { display: grid; align-content: start; gap: 1.5cqw; padding-block: 1.4cqw 1cqw; min-height: 0; font-size: max(13px, 1.4cqw); }
+h1, h2 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: -0.005em; }
+h1 { font-size: max(30px, 4.6cqw); line-height: 1.04; }
+h2 { font-size: max(22px, 2.7cqw); line-height: 1.1; }
+.lede { font-size: max(14px, 1.65cqw); color: var(--ink-2); max-width: 64ch; margin: 0; text-wrap: pretty; }
+p { margin: 0; }
+.mono { font-family: var(--font-mono); font-size: 0.92em; }
+.muted { color: var(--ink-2); }
+.small { font-size: 0.86em; }
+.eyebrow { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; font-size: max(11px, 0.95cqw); color: var(--accent); }
+.num { font-variant-numeric: tabular-nums; }
+.cols { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 3cqw; align-items: start; }
+.stack { display: grid; gap: 0.9cqw; align-content: start; }
+ul.clean { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6cqw; }
+ul.clean li { padding-left: 1.3em; position: relative; text-wrap: pretty; }
+ul.clean li::before { content: ""; position: absolute; left: 0.2em; top: 0.62em; width: 0.45em; height: 2px; background: var(--ink-3); }
+ul.check li::before { content: "✓"; background: none; width: auto; height: auto; top: 0; color: var(--accent); font-weight: 600; }
+ul.warn li::before { content: "!"; background: none; width: auto; height: auto; top: 0; left: 0.35em; color: var(--up); font-weight: 600; }
+.colhead { font-family: var(--font-display); font-weight: 600; font-size: 1.12em; padding-bottom: 0.4cqw; border-bottom: 2px solid var(--ink); }
+
+.title-body { align-content: center; gap: 2.2cqw; }
+.title-meta { display: flex; flex-wrap: wrap; gap: 0.6cqw 2.4cqw; font-family: var(--font-mono); font-size: max(12px, 1.1cqw); color: var(--ink-2); }
+
+.chain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6cqw; }
+.step { border: 1px solid var(--rule); border-radius: 4px; padding: 1.5cqw; display: grid; gap: 0.7cqw; align-content: start; }
+.step.now { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.step .n { font-family: var(--font-mono); color: var(--ink-3); font-size: 0.85em; }
+.step h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.25em; margin: 0; line-height: 1.15; }
+.chip { justify-self: start; font-family: var(--font-mono); font-size: 0.76em; padding: 0.12em 0.6em; border-radius: 99px; letter-spacing: 0.02em; white-space: nowrap; }
+.chip.new { background: var(--chip-new); color: var(--chip-new-ink); }
+.chip.done { background: var(--chip-done); color: var(--chip-done-ink); }
+.chip.todo { background: var(--chip-todo); color: var(--chip-todo-ink); }
+
+/* tables */
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.inv { width: 100%; font-size: 0.8em; }
+.inv th, .inv td { padding: 0.28cqw 0.7cqw; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: baseline; }
+.inv thead th { font-weight: 500; color: var(--ink-2); border-bottom: 1px solid var(--ink-3); }
+.inv tr.cat td { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.86em; color: var(--accent); border-bottom: 1px solid var(--ink-3); padding-top: 0.7cqw; }
+.inv td.n { font-family: var(--font-mono); white-space: nowrap; }
+.inv td.gse { font-family: var(--font-mono); white-space: nowrap; }
+
+.hm th, .hm td { padding: 0.28cqw 0.45cqw; text-align: center; }
+.hm thead th { font-weight: 500; font-size: 0.72em; color: var(--ink-2); vertical-align: bottom; line-height: 1.2; }
+.hm thead th.grp { border-bottom: 1px solid var(--rule); color: var(--ink); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.66em; }
+.hm tbody th { text-align: left; font-family: var(--font-mono); font-weight: 500; font-size: 0.82em; padding-right: 0.9cqw; white-space: nowrap; }
+.hm td { font-family: var(--font-mono); font-size: 0.74em; min-width: 4.3em; border: 2px solid var(--slide); color: var(--ink); }
+.hm td.hl { font-weight: 600; outline: 2px solid var(--ink); outline-offset: -3px; }
+.hm td.na { color: var(--ink-3); }
+.hm .gap { width: 0.8cqw; min-width: 0; padding: 0; border: 0; }
+.hm td.sp { min-width: 3.4em; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.4cqw 1.6cqw; align-items: center; font-size: 0.8em; color: var(--ink-2); }
+.legend i { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 2px; vertical-align: -0.1em; margin-right: 0.4em; }
+.legend i.ring { background: transparent; outline: 2px solid var(--ink); outline-offset: -2px; }
+
+.pipe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1cqw; }
+.pipe > div { border-top: 3px solid var(--accent); padding-top: 0.8cqw; display: grid; gap: 0.5cqw; align-content: start; }
+.pipe .k { font-family: var(--font-mono); font-size: 0.8em; color: var(--accent); }
+.pipe h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.1em; line-height: 1.15; }
+.pipe p { font-size: 0.86em; color: var(--ink-2); }
+
+.pca-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6cqw; }
+.pca-row figure { margin: 0; display: grid; gap: 0.4cqw; }
+figcaption { font-size: 0.8em; color: var(--ink-2); }
+figcaption b { color: var(--ink); font-weight: 600; }
+svg text { font-family: var(--font-mono); fill: var(--ink-3); }
+svg .grid { stroke: var(--rule); stroke-width: 1; }
+svg .zero { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 2 3; }
+.pt-ctrl { fill: var(--slide); stroke: var(--ink-2); stroke-width: 2; }
+.pt-ifn { fill: var(--accent); stroke: var(--slide); stroke-width: 2; }
+.dtab { font-size: 0.8em; width: 100%; }
+.dtab th, .dtab td { padding: 0.25cqw 0.7cqw; text-align: right; border-bottom: 1px solid var(--rule); }
+.dtab th:first-child, .dtab td:first-child { text-align: left; }
+.dtab thead th { font-weight: 500; color: var(--ink-2); border-bottom: 1px solid var(--ink-3); }
+
+.bars { display: grid; grid-template-columns: auto repeat(var(--k, 4), minmax(0, 1fr)); gap: 0.35cqw 1.4cqw; align-items: center; font-size: 0.82em; }
+.bars .fh { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.78em; color: var(--ink); border-bottom: 1px solid var(--rule); padding-bottom: 0.3cqw; }
+.bars .tf { font-family: var(--font-mono); font-weight: 500; padding-top: 0.5cqw; }
+.bars .pair { display: grid; gap: 0.25cqw; padding-top: 0.5cqw; }
+.bar-line { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 0.5cqw; align-items: center; }
+.bar-line .lab { color: var(--ink-2); font-size: 0.82em; white-space: nowrap; }
+.bar-line.lost .lab { color: var(--ink); font-weight: 600; }
+.bar { display: flex; gap: 2px; height: max(13px, 1.35cqw); }
+.bar > span { display: block; min-width: 0; position: relative; }
+.bar > span:first-child { border-radius: 4px 0 0 4px; }
+.bar > span:last-child { border-radius: 0 4px 4px 0; }
+.bar > span:only-child { border-radius: 4px; }
+.seg-up { background: var(--up); } .seg-ns { background: var(--ns); } .seg-down { background: var(--down); }
+.bar em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-family: var(--font-mono); font-size: max(10px, 0.78cqw); color: #fff; }
+.seg-ns em { color: var(--ink); }
+
+/* compact heatmap for the enrichment slide */
+#enrich td, #enrich th { padding-block: 0.1cqw; }
+#enrich td { font-size: 0.7em; }
+
+/* dot plot */
+#bars svg { width: 100%; height: auto; max-height: 38cqw; display: block; }
+.dp-head { fill: var(--ink); font-family: var(--font-display); font-weight: 600; }
+.dp-tf { fill: var(--ink-2); }
+.dp-title { fill: var(--ink); font-family: var(--font-display); font-weight: 600; }
+.dp-sep { stroke: var(--rule); stroke-width: 1; }
+.dp-link { stroke: var(--ns); stroke-width: 2; }
+.dot-up { fill: var(--up); stroke: var(--slide); stroke-width: 1.5; }
+.ring-up { fill: var(--slide); stroke: var(--up); stroke-width: 2; }
+.dot-down { fill: var(--down); stroke: var(--slide); stroke-width: 1.5; }
+.ring-down { fill: var(--slide); stroke: var(--down); stroke-width: 2; }
+.dot-ink { fill: var(--ink-2); }
+.ring-ink { fill: var(--slide); stroke: var(--ink-2); stroke-width: 2; }
+
+.ctab { font-size: 0.78em; width: 100%; }
+.ctab th, .ctab td { padding: 0.26cqw 0.6cqw; border-bottom: 1px solid var(--rule); text-align: left; white-space: nowrap; }
+.ctab thead th { font-weight: 500; color: var(--ink-2); border-bottom: 1px solid var(--ink-3); }
+.ctab td.gene { font-family: var(--font-mono); font-weight: 600; }
+.ctab td.coord { font-family: var(--font-mono); color: var(--ink-2); }
+.ctab td.r { text-align: right; }
+.tierpill { font-family: var(--font-mono); font-size: 0.85em; padding: 0.05em 0.5em; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.tierpill.t1 { background: var(--accent); color: var(--slide); }
+
+.claims .stack { border-top: 2px solid var(--ink); padding-top: 0.9cqw; }
+.claims h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.12em; }
+.claims .tag { font-family: var(--font-mono); font-size: 0.76em; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+ol.qs { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.2cqw; counter-reset: q; }
+ol.qs li { counter-increment: q; display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 0.8cqw; }
+ol.qs li::before { content: "Q" counter(q); font-family: var(--font-mono); color: var(--accent); font-weight: 500; padding-top: 0.1em; }
+ol.qs b { font-family: var(--font-display); font-weight: 600; font-size: 1.1em; }
+ol.qs p { color: var(--ink-2); font-size: 0.92em; margin-top: 0.2cqw; }
+.paths { font-family: var(--font-mono); font-size: 0.72em; display: grid; gap: 0.35cqw; color: var(--ink-2); overflow-wrap: anywhere; }
+.paths b { color: var(--ink); font-weight: 500; }
+
+.tip { position: fixed; z-index: 20; pointer-events: none; max-width: 300px; background: var(--ink); color: var(--slide); font-size: 12px; line-height: 1.35; padding: 6px 9px; border-radius: 4px; font-family: var(--font-mono); }
+.counter {
+  position: fixed; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-3);
+  background: var(--slide); border: 1px solid var(--rule); border-radius: 99px; padding: 3px 10px;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .deck { scroll-snap-type: none; }
+  .frame { min-height: 0; padding-block: 10px; }
+  .slide { width: 100%; aspect-ratio: auto; }
+  .slide > * { padding-inline: 18px; }
+  .track { padding-top: 14px; }
+  .foot { padding-bottom: 14px; }
+  .body { font-size: 14px; gap: 14px; padding-block: 14px; }
+  .cols, .chain, .pca-row, .pipe { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .bars { grid-template-columns: minmax(0, 1fr); }
+  .bars .fh.blank { display: none; }
+  .counter { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .deck { scroll-behavior: auto; } }
+</style>
+
+<main class="deck" id="deck">
+
+<!-- title -->
+<div class="frame"><section class="slide" aria-label="Title">
+  <div class="track"><span><b>Hou lab</b> · inflammation project</span><span>progress update · 19 Oct 2026</span></div>
+  <div class="body title-body">
+    <div class="eyebrow">Objectives 1 and 2 · microglia</div>
+    <h1>Loss of repression in inflamed microglia</h1>
+    <p class="lede">Repressor footprint loss tracks closing chromatin, so it cannot locate de-repressed CREs. Starting from regions that open instead, repressor-family motifs are consistently enriched after LPS and in 5xFAD microglia, and 100 CREs open in all four mouse conditions.</p>
+    <div class="title-meta"><span>ATAC-seq · TOBIAS · DESeq2 · motif enrichment</span><span id="title-count"></span></div>
+  </div>
+  <div class="foot"><span>Arrow keys or space to move between slides · hover charts for values</span><span>hg38 · mm10</span></div>
+</section></div>
+
+<!-- objectives -->
+<div class="frame"><section class="slide" aria-label="Objectives and status">
+  <div class="track"><span><b>02</b> · objectives</span><span>where each objective stands</span></div>
+  <div class="body">
+    <h2>Four objectives, two in progress</h2>
+    <div class="chain" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+      <div class="step now"><span class="n">objective 1</span><h3>Repressor-related changes in microglia</h3><span class="chip new">in progress</span><p class="small muted">33 comparisons, acute LPS and IFN, disease models. Chronic inflammation datasets still missing.</p></div>
+      <div class="step now"><span class="n">objective 2</span><h3>Specific CREs that lose repression</h3><span class="chip new">first pass</span><p class="small muted">DARs → repressor motif enrichment → recurring CREs → nearest gene.</p></div>
+      <div class="step"><span class="n">objective 3</span><h3>Disease relevance</h3><span class="chip todo">not started</span><p class="small muted">Disease genes for candidate CREs; human postmortem brain ATAC; AD first.</p></div>
+      <div class="step"><span class="n">objective 4</span><h3>Other brain cell types</h3><span class="chip todo">future</span><p class="small muted">After the microglial signature is established.</p></div>
+    </div>
+    <p class="muted small">Key questions: (1) do microglia show shared losses of repression across inflammatory conditions? (2) which specific CREs change in a way consistent with loss of repression?</p>
+  </div>
+  <div class="foot"><span></span><span></span></div>
+</section></div>
+
+<!-- inventory -->
+<div class="frame"><section class="slide" aria-label="Experiments included">
+  <div class="track"><span><b>03</b> · experiments</span><span>config/microglia_comparisons.tsv</span></div>
+  <div class="body">
+    <h2>What the database covers</h2>
+    <div class="scroll"><table class="inv" id="inventory"></table></div>
+    <p class="small muted">Not included: GSE201815 MIA_LPS vs CON_SAL (no matched MIA_SAL control); human APOE, MEF2C, HIV, xenotransplantation and differentiation studies (not inflammation contrasts).</p>
+  </div>
+  <div class="foot"><span>n = biological samples (GSMs); GSE201815 has two sequencing runs per GSM, summed before testing</span><span></span></div>
+</section></div>
+
+<!-- obj1 heatmap -->
+<div class="frame"><section class="slide" aria-label="TF-level binding direction">
+  <div class="track"><span><b>04</b> · objective 1 · TF footprints</span><span>TOBIAS differential binding score, condition minus control</span></div>
+  <div class="body">
+    <h2>Repressor footprints fall in aged-mouse LPS and 5xFAD microglia, and rise in human IFN-β</h2>
+    <div class="scroll"><table class="hm" id="heatmap"></table></div>
+    <div class="legend">
+      <span><i style="background: var(--down)"></i>weaker footprint</span>
+      <span><i style="background: var(--up)"></i>stronger footprint</span>
+      <span><i class="ring"></i>TOBIAS-highlighted</span>
+      <span class="muted">Single-pair columns: number of pairs with a weaker footprint.</span>
+    </div>
+    <p class="small muted">Caution, next slide: a footprint score depends on the accessibility around the motif, so these changes partly reflect chromatin opening or closing.</p>
+  </div>
+  <div class="foot"><span>ATF3 motifs (AP-1) strengthen almost everywhere and are left out of this view</span><span></span></div>
+</section></div>
+
+<!-- obj1 method check -->
+<div class="frame"><section class="slide" aria-label="Footprint loss tracks closing chromatin">
+  <div class="track"><span><b>05</b> · objective 1 · method check</span><span>why footprint loss cannot locate de-repressed CREs</span></div>
+  <div class="body">
+    <h2>Footprint loss tracks closing chromatin, so it cannot point to de-repressed CREs</h2>
+    <div class="cols" style="grid-template-columns: 0.9fr 1.3fr;">
+      <ul class="clean">
+        <li>In all 156 repressor-motif × comparison combinations, peaks that lose a footprint are less accessible than peaks that keep it.</li>
+        <li>That is largely built into the method: TOBIAS scores a footprint against the accessible flanks, so a closing region loses its footprint whatever the protein does.</li>
+        <li>The signal we want is a footprint lost where chromatin does <em>not</em> close. At those peaks, footprints are gained more often than lost (table), so there is no excess loss to explain.</li>
+        <li><b>Change of approach:</b> start from regions that open, then ask which repressor motifs they carry (objective 2).</li>
+      </ul>
+      <div class="scroll"><table class="dtab" id="nonclosing"></table></div>
+    </div>
+  </div>
+  <div class="foot"><span>Peaks with accessibility log2FC ≥ 0 · lost / gained = footprint bound in only one condition</span><span></span></div>
+</section></div>
+
+<!-- obj1 chronic -->
+<div class="frame"><section class="slide" aria-label="Chronic inflammation datasets">
+  <div class="track"><span><b>06</b> · objective 1 · gap</span><span>GEO search: microglia AND ATAC, 185 series</span></div>
+  <div class="body">
+    <h2>Chronic inflammation is the missing condition; two datasets fit</h2>
+    <div class="scroll"><table class="ctab">
+      <thead><tr><th>GEO</th><th>Design</th><th class="r">Replicates</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td class="gene">GSE270935</td><td>PBS→PBS, PBS→LPS, <b>LPS→LPS</b> (repeated, tolerance); plus depletion/repopulation arms</td><td class="r">2 per group</td><td><b>acute vs repeated in one study</b></td></tr>
+        <tr><td class="gene">GSE302858</td><td>Cuprizone demyelination 4–5 weeks; CD229/CD11c/Clec7a-sorted microglia; WT, Trem2 KO, Mef2a KO</td><td class="r">2–4</td><td>chronic inflammatory states</td></tr>
+        <tr><td class="gene">GSE227605</td><td>Ercc1 Δ/ko accelerated aging (primed microglia), 6 and 12 weeks</td><td class="r">2</td><td>chronic priming / aging</td></tr>
+        <tr><td class="gene">GSE175578</td><td>PP, PL, LP, LL; H3K27ac ChIP; RNA-seq 3 per group</td><td class="r">ATAC 1</td><td>TF level only; RNA to check repressor expression</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted">Designs read from GEO sample titles; nothing downloaded yet. Full list: deliverables/microglia_repressor_loss_CREs/candidate_datasets.md</p>
+  </div>
+  <div class="foot"><span>Recommendation: process GSE270935 first, then GSE302858</span><span></span></div>
+</section></div>
+
+<!-- obj2 DARs -->
+<div class="frame"><section class="slide" aria-label="Differentially accessible regions">
+  <div class="track"><span><b>07</b> · objective 2 · DARs</span><span>DESeq2 on biological replicates, |log2FC| &gt; 0.5, padj &lt; 0.05</span></div>
+  <div class="body">
+    <h2>How many regions open or close in each condition</h2>
+    <div class="cols" style="grid-template-columns: 1fr 1.3fr;">
+      <div class="stack">
+        <div class="pca-row" id="pca"></div>
+        <p class="small muted">IFN-β (GSE206479): the first principal component split two sequencing batches, so batch is in the model.</p>
+      </div>
+      <div class="scroll"><table class="dtab" id="datab"></table></div>
+    </div>
+  </div>
+  <div class="foot"><span>Comparisons with fewer than 100 opened regions are too small for motif enrichment</span><span></span></div>
+</section></div>
+
+<!-- obj2 enrichment -->
+<div class="frame"><section class="slide" aria-label="Repressor motif enrichment in opened regions">
+  <div class="track"><span><b>08</b> · objective 2 · motif enrichment</span><span>Mantel–Haenszel odds ratio, opened DARs vs stable peaks, stratified by GC × promoter</span></div>
+  <div class="body">
+    <h2>The same repressor-family motifs are enriched wherever LPS or 5xFAD opens chromatin</h2>
+    <div class="scroll"><table class="hm" id="enrich"></table></div>
+    <div class="legend">
+      <span><i style="background: var(--up)"></i>enriched in opened regions</span>
+      <span><i style="background: var(--down)"></i>depleted</span>
+      <span><i class="ring"></i>q &lt; 0.001</span>
+      <span class="muted">Faded: q ≥ 0.05. Last column: proteins that bind the same motif.</span>
+    </div>
+  </div>
+  <div class="foot"><span>Positive controls hold: IRF motifs top the IFN lists, AP-1 tops the LPS and 5xFAD lists</span><span></span></div>
+</section></div>
+
+<!-- obj2 candidates -->
+<div class="frame"><section class="slide" aria-label="Candidate CREs">
+  <div class="track"><span><b>09</b> · objective 2 · candidate CREs</span><span>opened DARs carrying a consistently enriched repressor motif</span></div>
+  <div class="body">
+    <h2 id="cand-title">CREs that open in every mouse inflammatory condition</h2>
+    <div class="scroll"><table class="ctab" id="candtab"></table></div>
+    <p class="small muted" id="cand-genes"></p>
+  </div>
+  <div class="foot"><span>Same CRE across studies = overlapping peaks · gene = nearest protein-coding TSS, not a demonstrated target</span><span></span></div>
+</section></div>
+
+<!-- obj3 -->
+<div class="frame"><section class="slide" aria-label="Objective 3 plan">
+  <div class="track"><span><b>10</b> · objective 3 · disease relevance</span><span>not started</span></div>
+  <div class="body">
+    <h2>Next: take the candidate CREs to disease genes and human brain</h2>
+    <div class="cols">
+      <div class="stack">
+        <div class="colhead">Disease genes</div>
+        <ul class="clean">
+          <li>Annotate the 100 (then 368) recurring CREs with nearest and linked genes.</li>
+          <li>Check AD and neurodegeneration association: GWAS Catalog, Open Targets.</li>
+          <li>Lift mouse CREs to hg38 (UCSC liftOver) to test conservation.</li>
+        </ul>
+      </div>
+      <div class="stack">
+        <div class="colhead">Human brain chromatin (GEO, designs not yet checked)</div>
+        <ul class="clean">
+          <li><span class="mono">GSE147672</span> single-cell ATAC, AD and PD risk loci (162 samples)</li>
+          <li><span class="mono">GSE272082</span> snMultiome, early-onset AD, three regions (42)</li>
+          <li><span class="mono">GSE335939</span> cell-type chromatin and expression, neurodegeneration (547)</li>
+          <li><span class="mono">GSE193688</span> snMultiome, young, aged and PD midbrain (34)</li>
+          <li><span class="mono">GSE299139</span> human hippocampus aging (40)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Microglia-resolved (single-nucleus) data are needed; bulk tissue would dilute a microglial signal</span><span></span></div>
+</section></div>
+
+<!-- claims -->
+<div class="frame"><section class="slide" aria-label="What the data support">
+  <div class="track"><span><b>11</b> · interpretation</span><span>keeping the three kinds of statement apart</span></div>
+  <div class="body">
+    <h2>What we can say, what we think, and what is untested</h2>
+    <div class="cols claims" style="--n: 3;">
+      <div class="stack">
+        <span class="tag">established in our data</span>
+        <h3>Results</h3>
+        <ul class="clean">
+          <li>ZBTB33, ZBTB14, KLF15 and PATZ1 footprints fall after LPS at 14–24 months and in 5xFAD microglia (GSE296025), and rise in human IFN-β.</li>
+          <li>Footprint loss coincides with lower accessibility in all 156 motif × comparison cells.</li>
+          <li>Opened regions are enriched for ATF3, NFIL3, NFE2L2, NFKB2, KLF2/4, LXR, NR4A1, NR3C1 and GFI1 motifs in all four informative mouse conditions; ZBTB33, ZBTB14 and ZBED motifs are depleted.</li>
+          <li>100 CREs open in all four, near genes including Tlr2, Nfkbia, Il1a, Jak2, Cd86, Runx1 and Id3.</li>
+        </ul>
+      </div>
+      <div class="stack">
+        <span class="tag">interpretation</span>
+        <h3>What it probably means</h3>
+        <ul class="clean">
+          <li>Footprinting cannot show that a repressor has left a CRE.</li>
+          <li>Most enriched "repressor" motifs are shared with activators (AP-1, NF-κB, KLF). Nuclear receptors (NR4A, LXR, GR) are the most specific transrepressor candidates.</li>
+          <li>The manuscript's gatekeepers (ZBTB33, ZBTB14, ZBED) are not where chromatin opens.</li>
+        </ul>
+      </div>
+      <div class="stack">
+        <span class="tag">not yet tested</span>
+        <h3>Open questions</h3>
+        <ul class="clean">
+          <li>Repressor expression (RNA) and direct occupancy (ChIP / CUT&amp;RUN).</li>
+          <li>Whether nuclear-receptor enrichment survives controlling for co-occurring AP-1 sites.</li>
+          <li>Chronic inflammation; disease genes; human brain accessibility.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>No claim here says repressor loss causes disease</span><span></span></div>
+</section></div>
+
+<!-- decisions -->
+<div class="frame"><section class="slide" aria-label="Decisions needed">
+  <div class="track"><span><b>12</b> · decisions</span><span>what I need from you</span></div>
+  <div class="body">
+    <h2>Decisions that set the next two weeks</h2>
+    <ol class="qs">
+      <li><div><b>Make accessibility-first (DAR → motif) the main approach?</b><p>And keep footprinting only as supporting evidence, given that footprint loss tracks closing chromatin.</p></div></li>
+      <li><div><b>Which repressor families to follow?</b><p>Nuclear-receptor transrepressors (NR4A, LXR, GR) are enriched and specific; the manuscript's ZBTB33/ZBTB14 gatekeepers are depleted in opened regions.</p></div></li>
+      <li><div><b>Add GSE270935 and GSE302858 for chronic inflammation?</b><p>GSE270935 compares single and repeated LPS in one study; GSE302858 covers chronic demyelination-associated states.</p></div></li>
+      <li><div><b>Which human postmortem dataset for objective 3?</b><p>Single-nucleus ATAC from AD cohorts is the most direct test of the microglial CREs.</p></div></li>
+    </ol>
+  </div>
+  <div class="foot"><span></span><span></span></div>
+</section></div>
+
+<!-- next -->
+<div class="frame"><section class="slide" aria-label="Next steps">
+  <div class="track"><span><b>13</b> · next</span><span>ordered by dependency</span></div>
+  <div class="body">
+    <h2>Next steps</h2>
+    <div class="pipe" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+      <div><span class="k">now</span><h3>Tighten the motif result</h3><p>Repeat enrichment excluding AP-1-containing peaks; check repressor RNA in GSE175578 (PP, PL, LL, 3 per group).</p></div>
+      <div><span class="k">after Q3</span><h3>Process the chronic datasets</h3><p>GSE270935 and GSE302858 through the same pipeline; add to the comparisons table.</p></div>
+      <div><span class="k">objective 3</span><h3>Disease genes for the candidate CREs</h3><p>Nearest and linked genes; GWAS Catalog and Open Targets; liftover to hg38.</p></div>
+      <div><span class="k">after Q4</span><h3>Human brain accessibility</h3><p>Microglial accessibility at the lifted-over CREs, AD vs control and by age.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span></span><span></span></div>
+</section></div>
+
+<!-- appendix -->
+<div class="frame"><section class="slide" aria-label="Appendix: files">
+  <div class="track"><span><b>14</b> · appendix</span><span>where everything is</span></div>
+  <div class="body">
+    <h2>Files and reproduction</h2>
+    <div class="paths">
+      <span><b>Comparison inventory</b> projects/inflammation/config/microglia_comparisons.tsv</span>
+      <span><b>Accessibility + footprint join</b> scripts/run_microglia_repressor_cre.sh → peak_accessibility/, &lt;motif&gt;/, cre_summary_{mouse,human}.tsv</span>
+      <span><b>DAR motif enrichment</b> scripts/run_dar_motif_enrichment.sh (dar_motif_enrichment.py), then scripts/summarize_dar_motif_enrichment.py</span>
+      <span><b>Enrichment outputs</b> deliverables/microglia_repressor_loss_CREs/dar_motif_enrichment/{&lt;comparison&gt;_motif_enrichment, enrichment_long_{mouse,human}, repressor_consistency_{mouse,human}, candidate_CREs_&lt;group&gt;, repressor_ranked_mouse}.tsv</span>
+      <span><b>TF-level table</b> deliverables/microglia_repressor_loss_CREs/tf_level/tf_binding_long_{mouse,human}.tsv</span>
+      <span><b>Dataset candidates</b> deliverables/microglia_repressor_loss_CREs/candidate_datasets.md</span>
+      <span><b>Curated repressor lists</b> config/curation/{manuscript_repressor_curation, repressor_tf_curation}.tsv</span>
+      <span><b>This deck</b> scripts/build_pi_update_deck.py (template: scripts/pi_update_deck_template.html)</span>
+    </div>
+  </div>
+  <div class="foot"><span>All paths relative to /projectnb/cepinet/users/joeisgod/projects/inflammation/</span><span></span></div>
+</section></div>
+
+</main>
+<div class="counter" id="counter" aria-live="polite"></div>
+<div class="tip" id="tip" hidden></div>
+
+<script id="data" type="application/json">/*__DATA__*/{}</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const fmt = (n) => Number(n).toLocaleString("en-US");
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/'/g, "&#39;");
+
+  const LABEL = {
+    "GSE206479": "IFN-β", "GSE309354": "IFN-γ",
+    "GSE201815_LPS": "LPS", "GSE201815_MIA_LPS": "LPS (MIA)", "GSE208346_3month_LPS": "LPS", "GSE208346_14month_LPS": "LPS", "GSE208346_24month_LPS": "LPS",
+    "GSE266421_5xFAD": "5xFAD X04+", "GSE296025_5xFAD_CD11cneg": "5xFAD CD11c−", "GSE296025_5xFAD_CD11cpos": "5xFAD CD11c+", "GSE278447_SgshKO": "Sgsh KO",
+    "GSE266421_IRF8KO": "Irf8 KO", "GSE231401_IRF8KO": "Irf8 KO (2)",
+  };
+  const GROUPS = [
+    ["human · IFN", ["GSE206479", "GSE309354"]],
+    ["mouse · LPS", ["GSE201815_LPS", "GSE208346_3month_LPS", "GSE208346_14month_LPS", "GSE208346_24month_LPS"]],
+    ["mouse · disease", ["GSE266421_5xFAD", "GSE296025_5xFAD_CD11cneg", "GSE296025_5xFAD_CD11cpos", "GSE278447_SgshKO"]],
+    ["mouse · Irf8 KO", ["GSE266421_IRF8KO", "GSE231401_IRF8KO"]],
+  ];
+  const SINGLE = [["GSE271652", "LPS · 2–3 mo · 3 pairs"], ["GSE122768 CD451", "LPS · CD45.1 · BM chimera · 9"], ["GSE122768 CD452", "LPS · CD45.2 · BM chimera · 9"]];
+  const COMP = Object.fromEntries(D.comparisons.map(c => [c.comparison_id, c]));
+  // Mouse age of each comparison (config column "age"); LAB() is the label with age, used wherever a comparison is named.
+  const AGE = (cid) => COMP[cid] && COMP[cid].species === "mouse" ? COMP[cid].age || "" : "";
+  const LAB = (cid) => LABEL[cid] + (AGE(cid) ? " · " + AGE(cid) : "");
+  const nOf = (cid) => COMP[cid] ? COMP[cid].n_control + "v" + COMP[cid].n_treatment : "";
+  const informative = (cid) => D.top_motifs[cid] && D.top_motifs[cid].opened >= 100;
+
+  const tip = document.getElementById("tip");
+  document.addEventListener("pointermove", (e) => {
+    const t = e.target.closest("[data-tip]");
+    if (!t) { tip.hidden = true; return; }
+    tip.textContent = t.getAttribute("data-tip");
+    tip.hidden = false;
+    tip.style.left = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8) + "px";
+    tip.style.top = Math.min(e.clientY + 14, window.innerHeight - tip.offsetHeight - 8) + "px";
+  });
+  const tint = (v, scale, cap) => {
+    const k = Math.min(Math.abs(v) / scale, 1) * (cap || 70);
+    return "background: color-mix(in oklab, " + (v < 0 ? "var(--down)" : "var(--up)") + " " + k.toFixed(0) + "%, var(--cell-0))";
+  };
+  const groupHead = (groups, extra) => {
+    let a = "<thead><tr><th></th>", b = "<tr><th></th>";
+    groups.forEach(([name, ids], i) => {
+      if (i) { a += "<th class='gap'></th>"; b += "<th class='gap'></th>"; }
+      a += "<th class='grp' colspan='" + ids.length + "'>" + name + "</th>";
+      b += ids.map(id => "<th>" + LABEL[id] + (AGE(id) ? "<br><span class='age'>" + esc(AGE(id)) + "</span>" : "") + "<br><span class='mono'>" + nOf(id) + "</span></th>").join("");
+    });
+    if (extra) { a += "<th class='gap'></th><th class='grp' colspan='" + extra.length + "'>single pairs</th>"; b += "<th class='gap'></th>" + extra.map(([, l]) => "<th>" + l.replace(" · ", "<br>") + "</th>").join(""); }
+    return a + "</tr>" + b + "</tr></thead>";
+  };
+
+  // ---------- inventory ----------
+  (function inventory() {
+    const t = document.getElementById("inventory");
+    const cats = [["inflammation", "Inflammatory stimulus"], ["disease", "Disease model"], ["genetic", "Genetic perturbation"]];
+    let h = "<thead><tr><th>Species</th><th>Study</th><th>Contrast</th><th>Mouse age</th><th>n (ctrl v case)</th><th>Design</th><th>Used for</th></tr></thead><tbody>";
+    for (const [cat, title] of cats) {
+      h += "<tr class='cat'><td colspan='7'>" + title + "</td></tr>";
+      const seen = new Set();
+      for (const c of D.comparisons.filter(c => c.category === cat)) {
+        if (c.design === "single_pair") {
+          const key = c.study + (c.study === "GSE122768" ? c.comparison_id.split("_")[1] : "");
+          if (seen.has(key)) continue; seen.add(key);
+          const n = D.comparisons.filter(x => x.design === "single_pair" && x.study === c.study && (c.study !== "GSE122768" || x.comparison_id.split("_")[1] === c.comparison_id.split("_")[1])).length;
+          const what = c.study === "GSE122768" ? "LPS vs untreated, " + (c.comparison_id.includes("CD451") ? "CD45.1" : "CD45.2") + " group, all " + n + " pairings" : "LPS vs saline, " + n + " matched pairs";
+          h += "<tr><td>" + c.species + "</td><td class='gse'>" + c.study + "</td><td>" + what + "</td><td>" + esc(c.age || "") + "</td><td class='n'>1v1 ×" + n + "</td><td>single pairs</td><td>footprints only</td></tr>";
+          continue;
+        }
+        h += "<tr><td>" + c.species + "</td><td class='gse'>" + c.study + "</td><td>" + esc(c.note) + "</td><td>" + esc(c.species === "mouse" ? c.age || "" : "–") + "</td><td class='n'>" + c.n_control + "v" + c.n_treatment + "</td><td>replicated</td><td>" + (informative(c.comparison_id) ? "footprints + DAR motifs" : "footprints; too few DARs") + "</td></tr>";
+      }
+    }
+    t.innerHTML = h + "</tbody>";
+    const rep = D.comparisons.filter(c => c.design === "group").length;
+    document.getElementById("title-count").textContent = D.comparisons.length + " comparisons · " + rep + " replicated · human and mouse";
+  })();
+
+  // ---------- TF heatmap ----------
+  (function heatmap() {
+    const t = document.getElementById("heatmap");
+    const sp = {};
+    for (const r of D.single_pairs) (sp[r.group] = sp[r.group] || {})[r.TF] = r;
+    let h = groupHead(GROUPS, SINGLE) + "<tbody>";
+    for (const tf of D.tf_rows) {
+      h += "<tr><th>" + tf + "</th>";
+      GROUPS.forEach(([, ids], i) => {
+        if (i) h += "<td class='gap'></td>";
+        for (const id of ids) {
+          const v = (D.tf_cells[id] || {})[tf];
+          if (!v) { h += "<td class='na'>–</td>"; continue; }
+          h += "<td class='" + (v.highlighted ? "hl" : "") + "' style='" + tint(v.score, 0.3) + "' data-tip='" + tf + " · " + LAB(id) + " (" + id + "): score " + v.score.toFixed(3) + (v.highlighted ? " · highlighted" : "") + "'>" + (v.score > 0 ? "+" : "−") + Math.abs(v.score).toFixed(2) + "</td>";
+        }
+      });
+      h += "<td class='gap'></td>";
+      for (const [g] of SINGLE) {
+        const r = (sp[g] || {})[tf];
+        if (!r) { h += "<td class='na sp'>–</td>"; continue; }
+        h += "<td class='sp' style='" + tint(0.5 - r.lower / r.pairs, 0.5, 45) + "' data-tip='" + tf + " · " + g + ": weaker in " + r.lower + " of " + r.pairs + " pairs'>" + r.lower + "/" + r.pairs + "</td>";
+      }
+      h += "</tr>";
+    }
+    t.innerHTML = h + "</tbody>";
+  })();
+
+  // ---------- method check ----------
+  (function nonclosing() {
+    const t = document.getElementById("nonclosing");
+    const tfs = Object.keys(D.nonclosing);
+    const ids = GROUPS.flatMap(([, ids]) => ids).filter(id => D.nonclosing[tfs[0]][id]);
+    let h = "<thead><tr><th>Comparison</th>" + tfs.map(tf => "<th>" + tf + "</th>").join("") + "</tr><tr><th class='small muted'>lost / gained</th>" + tfs.map(() => "<th></th>").join("") + "</tr></thead><tbody>";
+    for (const id of ids) {
+      h += "<tr><td>" + LAB(id) + "</td>";
+      for (const tf of tfs) {
+        const v = D.nonclosing[tf][id];
+        const more = v.lost > v.gained;
+        h += "<td class='num mono" + (more ? "" : " muted") + "'>" + (more ? "<b>" : "") + fmt(v.lost) + " / " + fmt(v.gained) + (more ? "</b>" : "") + "</td>";
+      }
+      h += "</tr>";
+    }
+    t.innerHTML = h + "</tbody>";
+  })();
+
+  // ---------- DARs ----------
+  (function qc() {
+    const panel = (pts, caption) => {
+      const W = 260, H = 200, m = { l: 26, r: 8, t: 8, b: 24 };
+      const ext = (k) => Math.max(...pts.map(p => Math.abs(p[k]))) * 1.2 || 1;
+      const ex = ext("pc1"), ey = ext("pc2");
+      const sx = (v) => m.l + (v + ex) / (2 * ex) * (W - m.l - m.r);
+      const sy = (v) => m.t + (ey - v) / (2 * ey) * (H - m.t - m.b);
+      let s = "<svg viewBox='0 0 " + W + " " + H + "' role='img' aria-label='PCA of IFN-beta samples'>";
+      s += "<rect x='" + m.l + "' y='" + m.t + "' width='" + (W - m.l - m.r) + "' height='" + (H - m.t - m.b) + "' fill='none' class='grid'/>";
+      s += "<line class='zero' x1='" + sx(0) + "' x2='" + sx(0) + "' y1='" + m.t + "' y2='" + (H - m.b) + "'/><line class='zero' y1='" + sy(0) + "' y2='" + sy(0) + "' x1='" + m.l + "' x2='" + (W - m.r) + "'/>";
+      s += "<text x='" + ((W + m.l - m.r) / 2) + "' y='" + (H - 6) + "' text-anchor='middle' font-size='10'>PC1</text>";
+      s += "<text x='10' y='" + ((H + m.t - m.b) / 2) + "' text-anchor='middle' font-size='10' transform='rotate(-90 10 " + ((H + m.t - m.b) / 2) + ")'>PC2</text>";
+      for (const p of pts) {
+        const ifn = /stimulated/i.test(p.condition);
+        const cls = ifn ? "pt-ifn" : "pt-ctrl";
+        const tt = p.sample + " · " + (ifn ? "IFN-β" : "control") + " · batch " + p.batch;
+        const x = sx(p.pc1), y = sy(p.pc2);
+        s += p.batch === "B" ? "<rect class='" + cls + "' x='" + (x - 5.5) + "' y='" + (y - 5.5) + "' width='11' height='11' rx='2' data-tip='" + tt + "'/>"
+                             : "<circle class='" + cls + "' cx='" + x + "' cy='" + y + "' r='6' data-tip='" + tt + "'/>";
+      }
+      return "<figure>" + s + "</svg><figcaption>" + caption + "</figcaption></figure>";
+    };
+    document.getElementById("pca").innerHTML =
+      panel(D.pca.before, "<b>IFN-β PCA:</b> PC1 = batch") + panel(D.pca.after, "circle = batch A, square = B; teal = IFN-β");
+    const t = document.getElementById("datab");
+    let h = "<thead><tr><th>Comparison</th><th>n</th><th>peaks tested</th><th>opened</th><th>closed</th><th>motif test</th></tr></thead><tbody>";
+    for (const [, ids] of GROUPS) {
+      for (const id of ids) {
+        const s = D.deseq[id]; if (!s) continue;
+        const up = +s["padj_lt_0.05_up"], dn = +s["padj_lt_0.05_down"];
+        h += "<tr><td>" + LAB(id) + " <span class='mono muted small'>" + id.split("_")[0] + "</span></td><td class='mono'>" + nOf(id) + "</td><td class='num'>" + fmt(s.peaks_tested) + "</td><td class='num'>" + fmt(up) + "</td><td class='num'>" + fmt(dn) + "</td><td>" + (up >= 100 ? "yes" : "<span class='muted'>too few</span>") + "</td></tr>";
+      }
+    }
+    t.innerHTML = h + "</tbody>";
+  })();
+
+  // ---------- motif enrichment ----------
+  (function enrich() {
+    const ROWS = [
+      ["ATF3|MA0605.3", "ATF3", "AP-1 (FOS/JUN)"],
+      ["NFIL3|MA0025.3", "NFIL3", "PAR bZIP"], ["Nfe2l2|MA0150.3", "NFE2L2", "NRF2, BACH, MAF"],
+      ["NFKB2|MA0778.2", "NFKB2", "RelA/p65"], ["KLF2|MA1515.2", "KLF2", "KLF/SP family"], ["KLF4|MA0039.5", "KLF4", "KLF/SP family"],
+      ["NR4A1|MA1112.3", "NR4A1", "NR4A1/2/3"], ["Nr1h3|MA2337.1", "NR1H3 (LXR)", "LXR/RXR"],
+      ["NR3C1|MA0113.4", "NR3C1 (GR)", "GR, MR, PR, AR"], ["GFI1|MA0038.3", "GFI1", "GFI1/1B"], ["BCL6|MA0463.3", "BCL6", "STAT-like site"],
+      ["PATZ1|MA1961.2", "PATZ1", "GC-rich (SP-like)"], ["VEZF1|MA1578.2", "VEZF1", "GC-rich"], ["EHF|MA0598.4", "EHF", "ETS family (PU.1)"],
+      ["KLF15|MA1513.2", "KLF15", "KLF/SP family"], ["ZBTB14|MA1650.2", "ZBTB14", "CpG"], ["ZBTB33|MA0527.2", "ZBTB33", "CpG (Kaiso)"],
+    ];
+    const groups = GROUPS.map(([n, ids]) => [n, ids.filter(informative)]).filter(([, ids]) => ids.length);
+    // Header: the shared group header plus one extra "same motif" column on both rows.
+    const [row1, row2] = groupHead(groups, null).replace("<thead>", "").replace("</thead>", "").split("</tr>");
+    let h = "<thead>" + row1 + "<th class='gap'></th><th></th></tr>" + row2 + "<th class='gap'></th><th style='text-align:left'>same motif</th></tr></thead><tbody>";
+    for (const [key, label, shared] of ROWS) {
+      const v = D.enrichment[key]; if (!v) continue;
+      h += "<tr><th>" + label + "</th>";
+      groups.forEach(([, ids], i) => {
+        if (i) h += "<td class='gap'></td>";
+        for (const id of ids) {
+          const r = v[id];
+          if (!r || r.or === "NA") { h += "<td class='na'>–</td>"; continue; }
+          const or = +r.or, q = +r.q, l2 = Math.log2(or);
+          const style = tint(l2, 1.5) + (q >= 0.05 ? "; opacity: 0.45" : "");
+          h += "<td class='" + (q < 0.001 ? "hl" : "") + "' style='" + style + "' data-tip='" + label + " · " + LAB(id) + ": motif in " + (100 * r.frac).toFixed(1) + "% of " + fmt(r.total) + " opened regions vs " + (100 * r.bg).toFixed(1) + "% of stable peaks; MH OR " + or.toFixed(2) + ", q " + r.q + "'>" + or.toFixed(2) + "</td>";
+        }
+      });
+      h += "<td class='gap'></td><td class='small muted' style='text-align:left;font-family:var(--font-body)'>" + shared + "</td></tr>";
+    }
+    h += "<tr><th class='small muted'>top motifs</th>";
+    groups.forEach(([, ids], i) => {
+      if (i) h += "<td class='gap'></td>";
+      for (const id of ids) h += "<td class='small muted' style='font-family:var(--font-body);font-size:0.62em;line-height:1.15'>" + D.top_motifs[id].top.slice(0, 2).join("<br>") + "</td>";
+    });
+    document.getElementById("enrich").innerHTML = h + "<td class='gap'></td><td></td></tr></tbody>";
+  })();
+
+  // ---------- candidate CREs ----------
+  (function candidates() {
+    const C = D.candidates, n = C.n_by_recurrence;
+    document.getElementById("cand-title").textContent = fmt(n["4"]) + " CREs open in all four mouse inflammatory conditions, " + fmt(n["3"]) + " more in three";
+    const ids = ["GSE201815_LPS", "GSE208346_3month_LPS", "GSE208346_14month_LPS", "GSE296025_5xFAD_CD11cpos"];
+    let h = "<thead><tr><th>Gene</th><th>CRE (mm10)</th><th class='r'>to TSS</th><th>Repressor motifs</th>" + ids.map(id => "<th class='r'>" + LAB(id) + "</th>").join("") + "</tr></thead><tbody>";
+    for (const r of C.top.slice(0, 11)) {
+      const [chr, rng] = r.cluster.split(":"); const [s, e] = rng.split("-");
+      const motifs = r.repressor_motifs.split(",").map(m => m.toUpperCase().replace("NR1H2", "LXR").replace("NR1H3", "LXR")).filter((m, i, a) => a.indexOf(m) === i);
+      h += "<tr><td class='gene'>" + (r.nearest_protein_coding_gene || "–") + "</td><td class='coord'>" + chr + ":" + fmt(s) + "–" + fmt(e) + "</td><td class='r mono'>" + (Math.round(+r.distance_to_pc_TSS_bp / 100) / 10).toFixed(1) + " kb</td><td class='small'>" +
+        motifs.slice(0, 5).join(", ") + (motifs.length > 5 ? " +" + (motifs.length - 5) : "") + "</td>" +
+        ids.map(id => "<td class='r mono'>+" + (+r[id + "__log2FC"]).toFixed(2) + "</td>").join("") + "</tr>";
+    }
+    document.getElementById("candtab").innerHTML = h + "</tbody>";
+    document.getElementById("cand-genes").innerHTML = "<b>All " + C.genes_all4.length + " nearest genes for the CREs open in all four:</b> <span class='mono'>" + C.genes_all4.join(" ") + "</span>. Columns show accessibility log2FC.";
+  })();
+
+  // ---------- navigation ----------
+  const deck = document.getElementById("deck");
+  const frames = [...deck.querySelectorAll(".frame")];
+  const counter = document.getElementById("counter");
+  const current = () => { const mid = deck.scrollTop + deck.clientHeight / 2; let i = 0; frames.forEach((f, k) => { if (f.offsetTop <= mid) i = k; }); return i; };
+  const show = () => { counter.textContent = (current() + 1) + " / " + frames.length; };
+  deck.addEventListener("scroll", () => requestAnimationFrame(show), { passive: true });
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea, select")) return;
+    const next = ["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key);
+    const prev = ["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key);
+    if (!next && !prev) return;
+    e.preventDefault();
+    const i = Math.max(0, Math.min(frames.length - 1, current() + (next ? 1 : -1)));
+    frames[i].scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  });
+  deck.tabIndex = -1; deck.focus({ preventScroll: true });
+  show();
+})();
+</script>

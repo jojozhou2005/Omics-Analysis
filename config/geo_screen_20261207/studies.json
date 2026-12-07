@@ -1,0 +1,13 @@
+[
+ {"gse":"GSE157234","conditions":[["NT_batchA","^NT_\\d \\(S[1-4]\\)$"],["NT_batchB","^NT_\\d \\(S1[3-6]\\)$"],["LPS_12h","^12 hrs LPS"],["LPS_24h","^24 hrs LPS"],["LPS_2wk","^2 weeks LPS"]],
+  "contrasts":[["NT_batchA","LPS_12h"],["NT_batchA","LPS_24h"],["NT_batchB","LPS_2wk"]]},
+ {"gse":"GSE218424","conditions":[["Vehicle_icv_4h","Vehicle"],["IL33_icv_4h","_IL33 "]],"contrasts":[["Vehicle_icv_4h","IL33_icv_4h"]]},
+ {"gse":"GSE270935","conditions":[["PBS_PBS","^PP_"],["PBS_LPS","^PL_"],["LPS_LPS","^LL_"],["PBS_BLZ_PBS","^PBP_"],["PBS_BLZ_LPS","^PBL_"],["LPS_BLZ_LPS","^LBL_"]],
+  "contrasts":[["PBS_PBS","PBS_LPS"],["PBS_PBS","LPS_LPS"],["PBS_LPS","LPS_LPS"],["PBS_BLZ_PBS","PBS_BLZ_LPS"],["PBS_BLZ_PBS","LPS_BLZ_LPS"],["PBS_BLZ_LPS","LPS_BLZ_LPS"]]},
+ {"gse":"GSE302858","conditions":[["WT_basal","_WT_Male_Adult_Basal"],["WT_cpz4w_CD229neg_CD11cneg","CD229NegativeCD11cNegative_WT_.*Cuprizone_4w"],["WT_cpz4w_CD229pos_CD11cneg","CD229PositiveCD11cNegative_WT_.*Cuprizone_4w"],["WT_cpz4w_CD229pos_CD11cpos","CD229PositiveCD11cPositive_WT_.*Cuprizone_4w"],["Cx3cr1Cre_basal","Cx3cr1Cre_Male_Adult_Basal"],["Cx3cr1Cre_cpz5w_Clec7apos_CD11cneg","Clec7aPositiveCD229PositiveCD11cNegative_Cx3cr1Cre_.*Cuprizone_5w"],["Cx3cr1Cre_cpz5w_Clec7apos_CD11cpos","Clec7aPositiveCD229PositiveCD11cPositive_Cx3cr1Cre_.*Cuprizone_5w"]],
+  "contrasts":[["WT_basal","WT_cpz4w_CD229neg_CD11cneg"],["WT_basal","WT_cpz4w_CD229pos_CD11cneg"],["WT_basal","WT_cpz4w_CD229pos_CD11cpos"],["Cx3cr1Cre_basal","Cx3cr1Cre_cpz5w_Clec7apos_CD11cneg"],["Cx3cr1Cre_basal","Cx3cr1Cre_cpz5w_Clec7apos_CD11cpos"]]},
+ {"gse":"GSE147495","conditions":[["APPPS1_control","^APP_Con_"],["APPPS1_IL33","^APP_IL33_"]],"contrasts":[["APPPS1_control","APPPS1_IL33"]]},
+ {"gse":"GSE355989","conditions":[["Liu_control","^iMG, Liu, control"],["Liu_LPS","^iMG, Liu, LPS"],["Drager_control","^iMG, Dr.ger, control"],["Drager_LPS","^iMG, Dr.ger, LPS"],["Abud_control","^iMG, Abud, control"],["Abud_LPS","^iMG, Abud, LPS"]],
+  "contrasts":[["Liu_control","Liu_LPS"],["Drager_control","Drager_LPS"],["Abud_control","Abud_LPS"]]},
+ {"gse":"GSE299828","conditions":[["iTF_MG_untreated","^iTF-Microglia Day 18, untreated"],["iTF_MG_LPS_IFNG_24h","^iTF-Microglia Day 18, LPS"]],"contrasts":[["iTF_MG_untreated","iTF_MG_LPS_IFNG_24h"]]}
+]

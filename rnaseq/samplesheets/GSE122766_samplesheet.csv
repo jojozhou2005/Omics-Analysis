@@ -1,0 +1,9 @@
+sample,fastq_1,fastq_2,strandedness
+AS_BM_microglia_12h_LPS_1_CD452,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE122766/SRR8217185.fastq.gz,,auto
+AS_BM_microglia_12h_LPS_2_CD452,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE122766/SRR8217187.fastq.gz,,auto
+AS_BM_microglia_12h_LPS_3_CD452,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE122766/SRR8217189.fastq.gz,,auto
+AS_BM_microglia_12h_LPS_4_CD452,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE122766/SRR8217191.fastq.gz,,auto
+AS_BM_microglia_12h_control_5_CD452,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE122766/SRR8217193.fastq.gz,,auto
+AS_BM_microglia_12h_control_6_CD452,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE122766/SRR8217195.fastq.gz,,auto
+AS_BM_microglia_12h_control_7_CD452,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE122766/SRR8217197.fastq.gz,,auto
+AS_BM_microglia_12h_control_8_CD452,/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/fastq/GSE122766/SRR8217199.fastq.gz,,auto

@@ -1,0 +1,34 @@
+#!/bin/bash -l
+#$ -P cepinet
+#$ -N nfcore_rnaseq_test
+#$ -l h_rt=12:00:00
+#$ -pe omp 2
+#$ -l mem_per_core=4G
+#$ -j y
+#$ -o /projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq/logs/test_head.log
+#
+# Sanity check: nf-core/rnaseq built-in test profile through SGE + Singularity.
+# This job is only the Nextflow head; each pipeline step is its own SGE job.
+set -euo pipefail
+
+RNASEQ_DIR=/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq
+PIPELINE_VERSION=3.27.0
+
+module purge
+module load nextflow/26.04.6
+
+export NXF_SINGULARITY_CACHEDIR=/projectnb/cepinet/users/joeisgod/singularity_cache/nfcore
+export SINGULARITY_CACHEDIR=/projectnb/cepinet/users/joeisgod/singularity_cache/build
+export SINGULARITY_TMPDIR=${TMPDIR:-/scratch}
+export NXF_OPTS='-Xms1g -Xmx4g'
+mkdir -p "$NXF_SINGULARITY_CACHEDIR" "$SINGULARITY_CACHEDIR"
+
+cd "$RNASEQ_DIR/test_run"
+nextflow run nf-core/rnaseq -r "$PIPELINE_VERSION" \
+    -profile test,singularity \
+    -c "$RNASEQ_DIR/conf/scc_sge.config" \
+    -work-dir "$RNASEQ_DIR/test_run/work" \
+    --outdir "$RNASEQ_DIR/test_run/results" \
+    -with-report "$RNASEQ_DIR/test_run/report.html" \
+    -with-trace "$RNASEQ_DIR/test_run/trace.tsv" \
+    -ansi-log false

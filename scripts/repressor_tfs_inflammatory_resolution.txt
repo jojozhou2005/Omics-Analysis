@@ -1,0 +1,13 @@
+# Literature-informed inflammatory-resolution / anti-inflammatory TF candidates
+# to label in volcano plots for macrophage, microglia, and endothelial analyses.
+# Add or remove names to match the specific study context.
+ATF3
+BCL6
+DACH1
+HNF4A
+IRF4
+JUNB
+KLF2
+KLF4
+NR3C1
+PPARG

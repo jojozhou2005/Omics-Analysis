@@ -1,0 +1,28 @@
+# Allow-list: this folder also holds ~TBs of data (batch/, rnaseq/fastq, deliverables/).
+# Only code, configuration and docs are tracked.
+/*
+!/.gitignore
+!/README.md
+!/scripts/
+!/config/
+!/docs/
+!/pipeline/
+!/rnaseq/
+/rnaseq/*
+!/rnaseq/README.md
+!/rnaseq/run_nfcore_rnaseq_test.qsub
+!/rnaseq/scripts/
+!/rnaseq/conf/
+!/rnaseq/samplesheets/
+
+# never tracked
+*.bak*
+*.failed_*
+__pycache__/
+*.pyc
+*.o[0-9]*
+*.e[0-9]*
+.env*
+
+# clone of github.com/Thresh514/myelin-pipeline-script (separate repo)
+/pipeline/orchestration/

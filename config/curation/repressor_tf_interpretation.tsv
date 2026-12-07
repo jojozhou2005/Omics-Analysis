@@ -1,0 +1,31 @@
+symbol	mechanism_class	footprint_readout	functional_class	direction_caveat
+ATF3	direct DNA-binding negative-feedback regulator	potentially informative but motif-family ambiguous	inflammation-induced feedback regulator	Inflammation can induce ATF3; decreased occupancy therefore requires a locus- and time-specific explanation.
+BCL6	sequence-specific corepressor-recruiting repressor	directly relevant	context-dependent repressor	A negative footprint score is compatible with loss of repression but is not functional proof.
+GFI1	DNA-binding repressor with NF-kB antagonism	partly informative	context-dependent repressor	A motif footprint does not capture protein-protein antagonism of NF-kB.
+HES1	DNA-binding homeostatic repressor	partly informative	context-dependent repressor	Repression can involve control of transcriptional elongation and is not established by occupancy alone.
+IRF4	competition/tethering in TLR signaling	poor proxy	context-dependent immune regulator	Competition with IRF5 for MyD88 is not measured by an IRF4 motif footprint.
+NFIL3	DNA-binding inflammatory feedback repressor	potentially informative	inflammation-induced feedback regulator	Inflammatory induction predicts possible occupancy gain; a loss needs temporal or locus-specific support.
+NFE2L2	context-dependent transcriptional regulator	limited proxy	dual-function activator/suppressor	Loss of a motif footprint cannot be interpreted uniformly as loss of inflammatory repression.
+NR4A1	nuclear-receptor feedback and resolution regulator	limited proxy	inflammation-induced feedback regulator	Induction during inflammation makes decreased motif occupancy mechanistically non-obvious.
+NR4A2	NF-kB-site tethered transrepression via CoREST	poor proxy	tethered transrepressor	NURR1 repression at NF-kB sites need not produce an NR4A2-motif footprint.
+NR1H2	nuclear-receptor transrepression	poor proxy	transrepressor/activator	An LXR-beta motif footprint is not a direct assay of tethered inflammatory transrepression.
+NR1H3	nuclear-receptor transrepression	poor proxy	transrepressor/activator	An LXR-alpha motif footprint is not a direct assay of tethered inflammatory transrepression.
+NR3C1	mixed direct DNA binding and tethered transrepression	limited proxy	transrepressor/activator	GR repression includes tethered mechanisms that an NR3C1-motif footprint will miss.
+PPARG	nuclear-receptor transrepression	poor proxy	transrepressor/activator	PPARG inflammatory transrepression need not occur at a PPARG response element.
+KLF2	coactivator competition and homeostatic regulation	poor proxy	context-dependent activator/homeostatic regulator	Competition for p300/CBP is not measured by a KLF2 motif footprint.
+KLF4	context-dependent DNA-binding regulator	limited proxy	dual-function activator/repressor	Direction of function cannot be inferred from footprint loss alone.
+MEF2C	microglial homeostatic/inflammatory-restraint regulator	limited proxy	context-dependent activator/homeostatic regulator	Biologically relevant to microglia, but decreased occupancy is not automatically loss of repression.
+MAFB	microglial identity/homeostatic regulator	limited proxy	context-dependent activator/homeostatic regulator	Biologically relevant to microglia, but motif occupancy is not a direct repression assay.
+SALL1	microglial identity/homeostatic regulator	limited proxy	context-dependent homeostatic regulator	Identity maintenance is broader than direct repression at SALL1 motifs.
+SOX13	sequence-specific inflammatory-gene repressor	potentially informative	context-dependent repressor	A negative footprint score remains associative rather than functional evidence.
+EHF	project-derived contextual candidate	unvalidated	dual-function/context-dependent regulator	Follow-up candidate only; not independently supported by the matrix-generating analysis.
+VEZF1	project-derived contextual candidate	unvalidated	context-dependent regulator	Inflammation-upregulated labeling does not support a loss-of-binding repressor model.
+ZBED2	project-derived contextual candidate	unvalidated	context-dependent regulator	Inflammation-upregulated labeling does not support a loss-of-binding repressor model.
+ZBTB14	project-derived contextual candidate	unvalidated	hypothesis only	Do not call a homeostatic gatekeeper without functional evidence.
+ZBED4	project-derived contextual candidate	unvalidated	hypothesis only	Do not call a homeostatic gatekeeper without functional evidence.
+PATZ1	project-derived contextual candidate	unvalidated	hypothesis only	Do not call a homeostatic gatekeeper without functional evidence.
+KLF15	project-derived contextual candidate	unvalidated	dual-function/context-dependent regulator	No microglial loss signal is not evidence for a microglial repressor role.
+ZBTB7B	project-derived contextual candidate	unvalidated	hypothesis only	Motif redundancy with ZBTB-family factors prevents factor-specific attribution.
+ZBTB7C	project-derived contextual candidate	unvalidated	hypothesis only	Motif redundancy with ZBTB-family factors prevents factor-specific attribution.
+NFKB2	project-derived contextual candidate	unvalidated	NF-kB family regulator	NFKB2 is not a canonical sequence-specific repressor in the proposed sense.
+ZBTB33	project-derived contextual candidate	unvalidated	context-dependent repressor candidate	Current signal is primarily endothelial; microglial relevance remains a hypothesis.

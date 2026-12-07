@@ -1,0 +1,12 @@
+symbol	manuscript_role	manuscript_context	manuscript_location
+EHF	contextual repressor candidate that may repress FOS/JUN-responsive genes	acute-to-chronic inflammatory transition	Results lines 264-273
+VEZF1	inflammation-upregulated TF with putative repressive activity	IFN-beta; HIV activation	Results lines 276-277
+ZBED2	inflammation-upregulated TF with putative repressive activity; second correlation group	IFN-beta; HIV activation; INPP5D knockdown	Results lines 276-293
+ZBTB14	putative context-dependent repressor and homeostatic gatekeeper	IFN-beta; HIV activation; AD microglia	Results lines 277-313 and 316-341
+ZBED4	potential homeostatic gatekeeper	pro-inflammatory microglia	Results lines 287-293
+PATZ1	potential homeostatic gatekeeper	pro-inflammatory microglia	Results lines 287-293
+KLF15	potential homeostatic gatekeeper	pro-inflammatory microglia	Results lines 287-293
+ZBTB7B	potential homeostatic gatekeeper	pro-inflammatory microglia	Results lines 287-293
+ZBTB7C	potential homeostatic gatekeeper	pro-inflammatory microglia	Results lines 287-293
+NFKB2	potential homeostatic gatekeeper	pro-inflammatory microglia	Results lines 287-293
+ZBTB33	potential repressor; second correlation group	pro-inflammatory microglia	Results lines 287-293

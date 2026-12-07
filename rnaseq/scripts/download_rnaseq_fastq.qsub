@@ -1,0 +1,63 @@
+#!/bin/bash -l
+#$ -P cepinet
+#$ -N rna_download
+#$ -pe omp 4
+#$ -l mem_per_core=4G
+#$ -l h_rt=06:00:00
+#$ -j y
+#
+# Download one SRR per array task into rnaseq/fastq/<GSE>/.
+# Uses fasterq-dump --split-3: mates of complete spots -> _1/_2, reads whose mate is missing ->
+# fastq/<GSE>/unpaired/. Whether a run is paired is decided later from the files actually written
+# (see build_rnaseq_samplesheet.py), because SRA labels can be wrong: GSE271535 is labelled SINGLE but
+# is paired; GSE208386 is labelled PAIRED but 21 runs were loaded unlinked (spots_with_mates = 0, one
+# file = all R1 then all R2) -> split with scripts/split_unlinked_pairs.qsub. Check spots_with_mates.
+#
+# Usage: qsub -t 1-N -o <log_dir> -v RUNS=<runs_GSExxxxx.tsv> download_rnaseq_fastq.qsub
+#   RUNS: tab-separated with header; columns: gse, run, gsm, sample
+set -euo pipefail
+
+RUNS="${RUNS:?RUNS must be set (qsub -v RUNS=...)}"
+RNASEQ_DIR=/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq
+
+line=$(awk -F'\t' -v n="$SGE_TASK_ID" 'NR == n + 1' "$RUNS")
+[[ -z "$line" ]] && exit 0
+GSE=$(cut -f1 <<<"$line")
+SRR=$(cut -f2 <<<"$line")
+
+OUT_DIR="$RNASEQ_DIR/fastq/$GSE"
+mkdir -p "$OUT_DIR"
+if ls "$OUT_DIR/${SRR}"_*.fastq.gz >/dev/null 2>&1 || [[ -f "$OUT_DIR/${SRR}.fastq.gz" ]]; then
+    echo "[$(date)] $SRR already downloaded, skip"
+    exit 0
+fi
+
+module purge
+module load sratoolkit/3.3.0 pigz
+
+WORK="${TMPDIR:-/scratch}/rna_dl_${SRR}_${JOB_ID:-$$}"
+mkdir -p "$WORK"
+trap 'rm -rf "$WORK"' EXIT
+cd "$WORK"
+
+echo "[$(date)] prefetch $SRR"
+prefetch --max-size 100G -O "$WORK" "$SRR"
+echo "[$(date)] fasterq-dump $SRR"
+# --split-3: mates of complete spots go to _1/_2, reads whose mate is missing go to
+# <SRR>.fastq. GSE271535 was trimmed before upload, so some spots keep only one mate;
+# --split-files put those in _1 and left R1/R2 out of sync (fq lint: r2-src ended).
+fasterq-dump --split-3 --threads 4 --temp "$WORK" -O "$WORK" "$WORK/$SRR/$SRR.sra"
+if [[ -f "$WORK/${SRR}_1.fastq" && -f "$WORK/${SRR}_2.fastq" && -f "$WORK/${SRR}.fastq" ]]; then
+    mkdir -p "$OUT_DIR/unpaired"
+    echo "[$(date)] $(( $(wc -l < "$WORK/${SRR}.fastq") / 4 )) unpaired reads set aside"
+    pigz -p 4 "$WORK/${SRR}.fastq"
+    mv "$WORK/${SRR}.fastq.gz" "$OUT_DIR/unpaired/"
+fi
+if [[ -f "$WORK/${SRR}_1.fastq" && -f "$WORK/${SRR}_2.fastq" ]]; then
+    n1=$(( $(wc -l < "$WORK/${SRR}_1.fastq") / 4 )); n2=$(( $(wc -l < "$WORK/${SRR}_2.fastq") / 4 ))
+    [[ $n1 -eq $n2 ]] || { echo "ERROR: $SRR R1 $n1 != R2 $n2 reads"; exit 1; }
+    echo "[$(date)] $n1 read pairs"
+fi
+pigz -p 4 "$WORK"/${SRR}*.fastq
+mv "$WORK"/${SRR}*.fastq.gz "$OUT_DIR/"
+echo "[$(date)] done $SRR: $(ls "$OUT_DIR"/${SRR}*.fastq.gz | xargs -n1 basename | tr '\n' ' ')"

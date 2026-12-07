@@ -1,0 +1,76 @@
+#!/bin/bash -l
+#$ -P cepinet
+#$ -l h_rt=72:00:00
+#$ -pe omp 2
+#$ -l mem_per_core=4G
+#$ -j y
+#
+# nf-core/rnaseq for one GEO series. This job is only the Nextflow head;
+# every pipeline step is submitted as its own SGE job (conf/scc_sge.config).
+#
+# Reference: the same UCSC mm10.fa as the ATAC pipeline + GENCODE vM25 GTF
+# (last GENCODE mouse release on GRCm38), so RNA and ATAC share coordinates.
+# The first run builds STAR/Salmon indices and saves them to refs/; later
+# runs reuse them.
+#
+# Usage: qsub -N rna_<GSE> -o logs/nfcore_heads/ -v GSE=GSE220042 scripts/run_nfcore_rnaseq.qsub
+#   Add RESUME=1 to continue a failed run (-resume).
+set -euo pipefail
+
+GSE="${GSE:?GSE must be set (qsub -v GSE=...)}"
+RNASEQ_DIR=/projectnb/cepinet/users/joeisgod/projects/inflammation/rnaseq
+PIPELINE_VERSION=3.27.0
+FASTA=/projectnb/cepinet/users/joeisgod/projects/inflammation/fixed_pipeline/refs/mm10/mm10.fa
+GTF=$RNASEQ_DIR/refs/gencode.vM25.annotation.gtf.gz
+INDEX_DIR=$RNASEQ_DIR/refs/mm10_gencode_vM25_nfcore_${PIPELINE_VERSION}
+SHEET=$RNASEQ_DIR/samplesheets/${GSE}_samplesheet.csv
+RUN_DIR=$RNASEQ_DIR/runs/$GSE
+
+[[ -f "$SHEET" ]] || { echo "missing $SHEET (run build_rnaseq_samplesheet.py sheet $GSE)"; exit 1; }
+
+module purge
+module load nextflow/26.04.6
+export NXF_SINGULARITY_CACHEDIR=/projectnb/cepinet/users/joeisgod/singularity_cache/nfcore
+export SINGULARITY_CACHEDIR=/projectnb/cepinet/users/joeisgod/singularity_cache/build
+export SINGULARITY_TMPDIR=${TMPDIR:-/scratch}
+export NXF_OPTS='-Xms1g -Xmx4g'
+
+# Parameters go in a JSON file: Nextflow 26 passes bare CLI flags (--gencode) as the
+# string "true", which nf-schema rejects for boolean parameters.
+mkdir -p "$RUN_DIR"
+PARAMS="$RUN_DIR/params.json"
+if [[ -d "$INDEX_DIR/index/star" && -d "$INDEX_DIR/index/salmon" ]]; then
+    # INDEX_DIR is a copy of results/genome from the first run (save_reference)
+    echo "reusing indices in $INDEX_DIR"
+    STAR_INDEX="$INDEX_DIR/index/star"; SALMON_INDEX="$INDEX_DIR/index/salmon"; SAVE_REF=false
+else
+    echo "building indices; copy results/genome to $INDEX_DIR after this run"
+    STAR_INDEX=""; SALMON_INDEX=""; SAVE_REF=true
+fi
+python3 - "$PARAMS" <<PY
+import json, sys
+p = {"input": "$SHEET", "outdir": "$RUN_DIR/results", "fasta": "$FASTA", "gtf": "$GTF",
+     "gencode": True, "aligner": "star_salmon", "save_reference": "$SAVE_REF" == "true"}
+if "$STAR_INDEX":
+    p.update(star_index="$STAR_INDEX", salmon_index="$SALMON_INDEX")
+# optional per-series overrides, e.g. skip disk-heavy QC when the group quota is tight
+import os
+extra = os.path.join(os.path.dirname(sys.argv[1]), "params_extra.json")
+if os.path.exists(extra):
+    p.update(json.load(open(extra)))
+json.dump(p, open(sys.argv[1], "w"), indent=2)
+PY
+cat "$PARAMS"
+
+cd "$RUN_DIR"
+# timestamped: Nextflow refuses to overwrite an existing trace/report from an earlier attempt
+STAMP=$(date +%Y%m%d_%H%M%S)
+nextflow run nf-core/rnaseq -r "$PIPELINE_VERSION" \
+    -profile singularity \
+    -c "$RNASEQ_DIR/conf/scc_sge.config" \
+    -work-dir "$RUN_DIR/work" \
+    -params-file "$PARAMS" \
+    -with-report "$RUN_DIR/report_${STAMP}.html" \
+    -with-trace "$RUN_DIR/trace_${STAMP}.tsv" \
+    -ansi-log false \
+    ${RESUME:+-resume}

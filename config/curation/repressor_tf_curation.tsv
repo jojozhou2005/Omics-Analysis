@@ -1,0 +1,20 @@
+symbol	mechanistic_group	best_supported_cell_context	rationale	key_source
+ATF3	direct inflammatory-gene repressor	macrophage	TLR-inducible negative-feedback TF that recruits HDAC1 and dampens IL6, IL12B, TNF and other TLR-response genes	https://pmc.ncbi.nlm.nih.gov/articles/PMC6043823/
+BCL6	direct inflammatory-gene repressor	macrophage	Sequence-specific repressor of chemokines and a substantial subset of NF-kB target genes via corepressor recruitment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3367511/
+GFI1	direct inflammatory-gene repressor	myeloid/macrophage	Antagonizes NF-kB p65 and dampens endotoxin-induced TLR4 transcription	https://pmc.ncbi.nlm.nih.gov/articles/PMC2916436/
+HES1	direct inflammatory-gene repressor	macrophage	Homeostatic repressor that limits CXCL1 and selected TLR-response genes by restraining productive transcriptional elongation	https://pmc.ncbi.nlm.nih.gov/articles/PMC4955730/
+IRF4	inflammatory-response suppressor	macrophage	Restrains LPS-induced inflammatory cytokines and favors reparative/alternative macrophage programs	https://pmc.ncbi.nlm.nih.gov/articles/PMC1276050/
+NFIL3	direct inflammatory-gene repressor	macrophage	Uses a C-terminal repression domain to inhibit macrophage IL12B transcription and support mucosal homeostasis	https://pmc.ncbi.nlm.nih.gov/articles/PMC3172700/
+NFE2L2	inflammatory-transcription suppressor	macrophage	Blocks IL6 and IL1-family transcription and RNA polymerase II recruitment independently of its antioxidant function	https://pmc.ncbi.nlm.nih.gov/articles/PMC4879264/
+NR4A1	anti-inflammatory nuclear receptor	macrophage	NR4A-family factor with context-dependent protective and pro-resolution inflammatory functions	https://pubmed.ncbi.nlm.nih.gov/21428963/
+NR4A2	direct transrepressor	microglia/macrophage	NURR1 recruits CoREST to NF-kB target genes and restores inflammatory transcription toward baseline	https://pmc.ncbi.nlm.nih.gov/articles/PMC2754279/
+NR1H2	nuclear-receptor transrepression	macrophage	LXR-beta; LXR activation suppresses NF-kB-linked inflammatory transcription in macrophages	https://pmc.ncbi.nlm.nih.gov/articles/PMC7987878/
+NR1H3	nuclear-receptor transrepression	macrophage	LXR-alpha; LXR activation suppresses NF-kB-linked inflammatory transcription in macrophages	https://pmc.ncbi.nlm.nih.gov/articles/PMC7987878/
+NR3C1	nuclear-receptor transrepression	macrophage/general	Glucocorticoid receptor suppresses inflammatory gene programs through DNA-binding-dependent and tethered mechanisms	https://pmc.ncbi.nlm.nih.gov/articles/PMC7987878/
+PPARG	pro-resolution nuclear receptor	macrophage	Suppresses inflammatory transcription and promotes alternative activation, efferocytosis and active resolution	https://pmc.ncbi.nlm.nih.gov/articles/PMC4680113/
+KLF2	anti-inflammatory/homeostatic TF	endothelial	Flow-induced regulator that inhibits cytokine-driven VCAM1, E-selectin and NF-kB activity	https://pmc.ncbi.nlm.nih.gov/articles/PMC2211816/
+KLF4	anti-inflammatory/homeostatic TF	endothelial/macrophage	Supports an anti-inflammatory, antithrombotic endothelial program and restrains cytokine-induced activation	https://pmc.ncbi.nlm.nih.gov/articles/PMC4165389/
+MEF2C	inflammatory-restraint/homeostatic TF	microglia	Loss causes exaggerated microglial cytokine responses; MEF2C buffers inflammatory challenge	https://pmc.ncbi.nlm.nih.gov/articles/PMC5620041/
+MAFB	inflammatory-restraint/homeostatic TF	microglia	Microglial off-state factor associated with adult homeostasis and suppression of antiviral/inflammatory programs	https://pmc.ncbi.nlm.nih.gov/articles/PMC6377292/
+SALL1	inflammatory-restraint/homeostatic TF	microglia	Maintains microglial identity while suppressing macrophage-like and pro-inflammatory programs	https://pmc.ncbi.nlm.nih.gov/articles/PMC6377292/
+SOX13	direct inflammatory-gene repressor	endothelial	Flow-sensitive TF that directly represses endothelial chemokine expression and limits vascular inflammation	https://pmc.ncbi.nlm.nih.gov/articles/PMC9561411/
