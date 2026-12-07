@@ -3,7 +3,7 @@
 > **This Git repository** holds the code, configuration and docs only: `scripts/` (downstream analyses:
 > QC, DESeq2, all-CRE differential, motif/footprint/RNA integration, figures, deliverable READMEs),
 > `config/` (comparison tables, QC exclusion list, GEO screens), `rnaseq/` (nf-core/rnaseq launch scripts,
-> SCC config, samplesheets), `pipeline/` (older SGE ATAC pipeline snapshot) and `docs/`.
+> SCC config, samplesheets), `pipeline/` (older SGE ATAC pipeline snapshot), `tobias_postprocess/` (TF-by-CRE matrix code) and `docs/`.
 > Data (`batch/`, `deliverables/`, references, FASTQ/BAM) stay on BU SCC and are not tracked (see `.gitignore`).
 > The current ATAC pipeline is the separate myelin pipeline repo (`github.com/Thresh514/myelin-pipeline-script`).
 > SGE job e-mail: scripts send mail to the submitting user, or to `$NOTIFY_EMAIL` if exported.

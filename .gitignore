@@ -8,6 +8,7 @@
 !/docs/
 !/pipeline/
 !/rnaseq/
+!/tobias_postprocess/
 /rnaseq/*
 !/rnaseq/README.md
 !/rnaseq/run_nfcore_rnaseq_test.qsub
